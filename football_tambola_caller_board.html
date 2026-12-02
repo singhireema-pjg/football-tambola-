@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Championship Football Tambola - Birthday Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Football Stadium Theme & Animations */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #064e3b;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.35) 0%, transparent 70%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 40px, transparent 40px, transparent 80px);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .sport-font {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* 3D Arcade / Stadium Button Styling */
+        .btn-stadium {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        .btn-stadium:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #b45309, 0 14px 24px rgba(0, 0, 0, 0.45);
+        }
+        .btn-stadium:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .btn-stadium:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: 0 3px 0 #78350f;
+        }
+
+        .btn-blue {
+            box-shadow: 0 5px 0 #1d4ed8, 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        .btn-blue:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #1d4ed8, 0 12px 20px rgba(0, 0, 0, 0.35);
+        }
+        .btn-blue:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        /* Football Number Ball Animation */
+        @keyframes goalPop {
+            0% { transform: scale(0.3) rotate(-180deg); opacity: 0; }
+            65% { transform: scale(1.12) rotate(15deg); opacity: 1; }
+            85% { transform: scale(0.95) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .animate-goal-pop {
+            animation: goalPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(250, 204, 21, 0.6), inset 0 0 10px rgba(255,255,255,0.5); }
+            50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.95), inset 0 0 15px rgba(255,255,255,0.8); }
+        }
+
+        .latest-cell {
+            background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%) !important;
+            color: #1e293b !important;
+            border-color: #fef08a !important;
+            transform: scale(1.08);
+            z-index: 10;
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        .called-cell {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border-color: #6ee7b7;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .uncalled-cell {
+            background-color: rgba(6, 78, 59, 0.65);
+            color: rgba(255, 255, 255, 0.45);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Pitch Line Decorations */
+        .pitch-card {
+            background: rgba(4, 47, 46, 0.85);
+            backdrop-filter: blur(8px);
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Print styles for generating party tickets */
+        @media print {
+            body {
+                background: white !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #ticket-modal, #printable-tickets-area, #printable-tickets-area * {
+                visibility: visible;
+            }
+            #ticket-modal {
+                position: static !important;
+                background: white !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #printable-tickets-area {
+                position: static !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                background: white !important;
+                color: black !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 12px !important;
+                padding: 10px !important;
+            }
+            .ticket-card-item {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none !important;
+                border-width: 2px !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Stadium Scoreboard Header -->
+    <header class="w-full bg-slate-900/90 border-b-4 border-amber-400 px-4 py-3 shadow-2xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Branding & Birthday Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg border-2 border-amber-400 shrink-0">
+                    <!-- Custom Football SVG -->
+                    <svg class="w-9 h-9 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+                        <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+                        <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#0f172a"/>
+                        <line x1="50" y1="30" x2="50" y2="6" stroke="#0f172a" stroke-width="5"/>
+                        <line x1="68" y1="43" x2="92" y2="35" stroke="#0f172a" stroke-width="5"/>
+                        <line x1="61" y1="64" x2="78" y2="85" stroke="#0f172a" stroke-width="5"/>
+                        <line x1="39" y1="64" x2="22" y2="85" stroke="#0f172a" stroke-width="5"/>
+                        <line x1="32" y1="43" x2="8" y2="35" stroke="#0f172a" stroke-width="5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Birthday Cup</span>
+                        <span id="host-title-badge" class="text-emerald-400 text-xs font-bold uppercase tracking-wider">Live Match</span>
+                    </div>
+                    <h1 id="party-header-title" class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight">
+                        CHAMPIONS LEAGUE TAMBOLA
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Voice & Sound Toggles -->
+                <button id="toggle-voice-btn" onclick="toggleVoice()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="Toggle Announcer Voice">
+                    <span id="voice-icon">🗣️</span>
+                    <span class="hidden sm:inline" id="voice-label">Voice: ON</span>
+                </button>
+
+                <button id="toggle-sfx-btn" onclick="toggleSfx()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="Toggle Stadium Sounds">
+                    <span id="sfx-icon">📣</span>
+                    <span class="hidden sm:inline" id="sfx-label">SFX: ON</span>
+                </button>
+
+                <!-- Ticket Generator Button -->
+                <button onclick="openTicketModal()" class="btn-blue bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span>🎟️</span>
+                    <span>Party Tickets</span>
+                </button>
+
+                <!-- Customize / New Match Button -->
+                <button onclick="openSetupModal()" class="px-3 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-500 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <span>⚙️</span>
+                    <span class="hidden md:inline">Match Setup</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Stadium Arena -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- LEFT COLUMN: Live Caller & Commentary Booth (5 cols on lg) -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- Current Ball & Commentary Card -->
+            <div class="pitch-card rounded-3xl p-5 sm:p-6 text-center relative overflow-hidden">
+                <!-- Stadium Spotlights Decoration -->
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-amber-300/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-300/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-300 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
+                        Match Clock: <span id="called-count" class="text-amber-400">0</span> / 90
+                    </span>
+                    <button onclick="repeatCurrentCall()" id="repeat-btn" disabled class="text-xs font-bold text-amber-300 hover:text-amber-200 disabled:opacity-40 flex items-center gap-1 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-amber-400/30">
+                        <span>🔊</span> Repeat Call
+                    </button>
+                </div>
+
+                <!-- Giant Football Number Display -->
+                <div class="my-3 flex justify-center items-center">
+                    <div id="ball-display" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-white via-slate-100 to-slate-300 border-8 border-amber-400 shadow-[0_12px_30px_rgba(0,0,0,0.5)] flex flex-col items-center justify-center relative">
+                        <!-- Subtle Football Pentagon Pattern -->
+                        <div class="absolute inset-2 rounded-full border-2 border-dashed border-slate-300 pointer-events-none"></div>
+                        <span id="current-number-badge" class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-0.5">KICK OFF</span>
+                        <span id="current-number" class="sport-font text-6xl sm:text-7xl font-extrabold text-slate-900 leading-none select-none">⚽</span>
+                    </div>
+                </div>
+
+                <!-- Football Lingo / Kid-Friendly Callout -->
+                <div class="bg-slate-900/85 border-2 border-emerald-500/40 rounded-2xl p-3.5 sm:p-4 min-h-[96px] flex flex-col justify-center items-center shadow-inner">
+                    <p id="callout-title" class="sport-font text-lg sm:text-xl text-amber-400 font-bold leading-snug">
+                        Ready for Kick-Off!
+                    </p>
+                    <p id="callout-subtitle" class="text-xs sm:text-sm text-emerald-100 mt-1 font-semibold">
+                        Tap "KICK BALL!" below to draw the first number!
+                    </p>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                    <button id="draw-btn" onclick="drawNextNumber()" class="btn-stadium flex-1 bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 sport-font text-xl sm:text-2xl font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                        <span>⚽</span>
+                        <span id="draw-btn-text">KICK BALL!</span>
+                    </button>
+
+                    <button id="auto-btn" onclick="toggleAutoPlay()" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 text-white font-extrabold py-3 px-4 rounded-2xl text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span id="auto-icon">⏱️</span>
+                        <span id="auto-text">Auto: OFF</span>
+                    </button>
+                </div>
+
+                <!-- Recent 5 Calls Strip -->
+                <div class="mt-5 pt-4 border-t border-white/15">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-200 mb-2 flex items-center justify-between">
+                        <span>Recent Passes (Last 5)</span>
+                        <span class="text-[11px] text-emerald-400">Newest → Oldest</span>
+                    </div>
+                    <div id="recent-numbers" class="flex items-center justify-center gap-2.5 min-h-[44px]">
+                        <span class="text-xs text-white/40 italic">No balls kicked yet</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Football Tambola Prizes / Trophy Tracker (Interactive for Kids!) -->
+            <div class="pitch-card rounded-3xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="sport-font text-lg sm:text-xl text-amber-400 flex items-center gap-2">
+                        <span>🏆</span> Birthday Cup Trophies
+                    </h2>
+                    <span class="text-xs text-emerald-200 font-semibold">Tap to mark won!</span>
+                </div>
+                <p class="text-xs text-emerald-100/80 mb-3">
+                    When a player shouts <strong>"GOAL!"</strong> and you verify their ticket, tap the trophy below to celebrate!
+                </p>
+                <div id="prizes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: 1-90 Football Pitch Number Board (7 cols on lg) -->
+        <section class="lg:col-span-7 pitch-card rounded-3xl p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-white/20">
+                <div>
+                    <h2 class="sport-font text-xl sm:text-2xl text-white flex items-center gap-2">
+                        <span>🏟️</span> Stadium Pitch Board (1 – 90)
+                    </h2>
+                    <p class="text-xs text-emerald-200 font-semibold">Yellow = Latest Kick • Green = Already Played</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openVerifyModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl border border-emerald-300/40 shadow transition flex items-center gap-1">
+                        <span>🔍</span> Check Ticket
+                    </button>
+                    <button onclick="confirmResetModal()" class="bg-rose-600/90 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl border border-rose-300/40 shadow transition flex items-center gap-1">
+                        <span>🔄</span> New Match
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10x9 Grid of Numbers 1 to 90 -->
+            <div id="tambola-board" class="grid grid-cols-10 gap-1.5 sm:gap-2 select-none">
+                <!-- 90 Cells generated by JS -->
+            </div>
+
+            <!-- Fun Crowd Cheer Soundboard for the Host -->
+            <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🎙️ Host Soundboard:</span>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="playWhistle()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
+                        😗 Ref Whistle
+                    </button>
+                    <button onclick="playGoalCheer()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
+                        🙌 GOOOAL Cheer!
+                    </button>
+                    <button onclick="playDrumroll()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
+                        🥁 Suspense Drum
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: Party Setup (Customize Birthday Star's Name) -->
+    <div id="setup-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="sport-font text-2xl text-amber-400">⚽ Birthday Match Setup</h3>
+                <button onclick="closeModal('setup-modal')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1">Birthday Star's Name</label>
+                    <input type="text" id="input-birthday-name" placeholder="e.g., Leo's 10th" maxlength="24" class="w-full bg-slate-800 border-2 border-slate-600 focus:border-amber-400 rounded-xl px-4 py-2.5 text-white font-bold outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1">Auto-Kick Timer Speed</label>
+                    <select id="input-auto-speed" class="w-full bg-slate-800 border-2 border-slate-600 focus:border-amber-400 rounded-xl px-4 py-2.5 text-white font-bold outline-none">
+                        <option value="5000">Fast Match (Every 5 seconds)</option>
+                        <option value="8000" selected>Normal Party Pace (Every 8 seconds)</option>
+                        <option value="12000">Relaxed Pace (Every 12 seconds)</option>
+                    </select>
+                </div>
+                <div class="bg-emerald-950/70 border border-emerald-500/30 rounded-xl p-3 text-xs text-emerald-200">
+                    <strong>How to play with kids (9–12 yrs):</strong> Print or display the <em>Party Tickets</em> on phones/tablets. Instead of yelling "House!", kids yell <strong>"GOOOAL!"</strong> when they complete a pattern!
+                </div>
+                <button onclick="saveMatchSetup()" class="w-full btn-stadium bg-amber-400 text-slate-950 sport-font text-lg font-extrabold py-3 rounded-xl">
+                    Save & Start Match!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Ticket Generator for Kids (View on Device or Print) -->
+    <div id="ticket-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 border-4 border-blue-500 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl text-white">
+            <div class="no-print p-4 sm:p-5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="sport-font text-xl sm:text-2xl text-blue-400">🎟️ 20 Official Match Day Tickets</h3>
+                    <p class="text-xs text-slate-300">20 unique 3x9 football tickets ready to print for your birthday party or play on screens!</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="generateBatchTickets(20)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        🎲 New Set of 20
+                    </button>
+                    <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        🖨️ Print All 20 Tickets
+                    </button>
+                    <button onclick="closeModal('ticket-modal')" class="bg-slate-800 hover:bg-slate-700 text-white w-9 h-9 rounded-xl font-bold text-xl flex items-center justify-center cursor-pointer">
+                        &times;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Tickets Container -->
+            <div id="printable-tickets-area" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/60">
+                <!-- 20 Tickets injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Quick Ticket Number Verifier -->
+    <div id="verify-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 border-emerald-400 rounded-3xl max-w-md w-full p-6 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="sport-font text-2xl text-emerald-400">🔍 VAR Goal Check!</h3>
+                <button onclick="closeModal('verify-modal')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-300 mb-3">
+                Did a kid shout <strong>"GOAL!"</strong>? Type their numbers separated by spaces or commas to check if all of them have been called!
+            </p>
+            <textarea id="verify-input" rows="3" placeholder="e.g. 7, 10, 23, 45, 88" class="w-full bg-slate-800 border-2 border-slate-600 focus:border-emerald-400 rounded-xl p-3 text-white font-bold outline-none mb-3"></textarea>
+            <div id="verify-result" class="hidden rounded-xl p-3 mb-3 text-sm font-bold"></div>
+            <button onclick="runVarCheck()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 sport-font text-lg font-extrabold py-3 rounded-xl transition">
+                Check VAR Replay!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Custom Reset Confirmation (No browser confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 border-rose-500 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center text-white">
+            <div class="text-4xl mb-2">🔄</div>
+            <h3 class="sport-font text-2xl text-rose-400 mb-2">Start a Brand New Match?</h3>
+            <p class="text-sm text-slate-300 mb-5">This will clear all 90 numbers on the pitch board and reset the trophies for the next round.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('reset-modal')" class="flex-1 bg-slate-700 hover:bg-slate-600 py-2.5 rounded-xl font-bold">Cancel</button>
+                <button onclick="resetGame()" class="flex-1 bg-rose-600 hover:bg-rose-500 py-2.5 rounded-xl font-extrabold">Reset Pitch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Winner Celebration Popup -->
+    <div id="winner-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-slate-900 to-emerald-950 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center text-white relative overflow-hidden">
+            <div class="text-6xl mb-2 animate-bounce">🏆</div>
+            <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Official Trophy Winner</span>
+            <h3 id="winner-prize-name" class="sport-font text-3xl text-amber-400 mt-3 mb-1">Hat-Trick Hero!</h3>
+            <p id="winner-prize-desc" class="text-sm text-emerald-200 mb-5">First 5 Numbers Scored!</p>
+            <button onclick="closeModal('winner-modal')" class="w-full btn-stadium bg-amber-400 text-slate-950 sport-font text-xl font-extrabold py-3 rounded-xl">
+                Awesome! Back to Match
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. FOOTBALL TAMBOLA LINGO DICTIONARY (Kid-Friendly 9-12 Yrs)
+           ========================================================================== */
+        const FOOTBALL_CALLOUTS = {
+            1:  { title: "Number 1 – The Goalkeeper!", sub: "Safe hands between the goalposts!" },
+            2:  { title: "Number 2 – Right Full-Back!", sub: "Defending the wing like a wall!" },
+            3:  { title: "Number 3 – Left Full-Back!", sub: "Zooming up and down the touchline!" },
+            4:  { title: "Number 4 – Center-Back Defender!", sub: "No striker gets past number 4!" },
+            5:  { title: "Number 5 – Five-a-Side Squad!", sub: "Fast futsal skills on the pitch!" },
+            6:  { title: "Number 6 – Midfield Maestro!", sub: "Controlling the center of the park!" },
+            7:  { title: "Number 7 – CR7 Superstar!", sub: "SIIIUUU! Famous number 7!" },
+            8:  { title: "Number 8 – Box-to-Box Engine!", sub: "Running non-stop for 90 minutes!" },
+            9:  { title: "Number 9 – Clinical Striker!", sub: "Born to score tap-ins and screamers!" },
+            10: { title: "Number 10 – Messi Playmaker!", sub: "Pure magic feet and nutmegs!" },
+            11: { title: "Number 11 – Starting Eleven!", sub: "A full football team on the field!" },
+            12: { title: "Number 12 – The 12th Man!", sub: "That's the loud cheering crowd!" },
+            13: { title: "Number 13 – Unlucky for the Keeper!", sub: "The ball slips right into the net!" },
+            14: { title: "Number 14 – Johan Cruyff Turn!", sub: "Spinning past defenders with style!" },
+            15: { title: "Number 15 – Fifteen-Minute Water Break!", sub: "Grab a sip of Gatorade!" },
+            16: { title: "Number 16 – Sweet Sixteen-Yard Box!", sub: "Danger zone inside the penalty area!" },
+            17: { title: "Number 17 – Wonderkid Debut!", sub: "Youngest star stepping onto the pitch!" },
+            18: { title: "Number 18 – Eighteen-Yard Penalty Box!", sub: "Careful—don't foul inside the 18!" },
+            19: { title: "Number 19 – Top Corner Rocket!", sub: "Unstoppable shot into the upper 90!" },
+            20: { title: "Number 20 – Twenty-Yard Free Kick!", sub: "Line up the defensive wall!" },
+            21: { title: "Number 21 – Twenty-One-Pass Goal!", sub: "Incredible tiki-taka teamwork!" },
+            22: { title: "Number 22 – Two Little Ducks on the Pitch!", sub: "22 players chasing one ball!" },
+            23: { title: "Number 23 – Beckham Bend It!", sub: "Curving it around the wall!" },
+            24: { title: "Number 24 – Two Dozen Shin Guards!", sub: "Strap them on tight!" },
+            25: { title: "Number 25 – Quarter-Final Clash!", sub: "Knockout stage excitement!" },
+            26: { title: "Number 26 – Captain Fantastic!", sub: "Wearing the armband with pride!" },
+            27: { title: "Number 27 – Bicycle Kick Beauty!", sub: "Upside-down overhead stunner!" },
+            28: { title: "Number 28 – Nutmeg Express!", sub: "Right through the defender's legs!" },
+            29: { title: "Number 29 – Last-Minute Counter Attack!", sub: "Sprinting at lightning speed!" },
+            30: { title: "Number 30 – Dirty Thirty Yard Screamer!", sub: "What a long-range golazo!" },
+            31: { title: "Number 31 – Offside Trap!", sub: "Linesman's flag goes straight up!" },
+            32: { title: "Number 32 – World Cup 32 Teams!", sub: "The biggest tournament on Earth!" },
+            33: { title: "Number 33 – Double Treble!", sub: "Winning every trophy in sight!" },
+            34: { title: "Number 34 – Diving Header!", sub: "Flying like Superman to score!" },
+            35: { title: "Number 35 – Rainbow Flick!", sub: "Flipping the ball over the defender!" },
+            36: { title: "Number 36 – 360-Degree Roulette!", sub: "Zidane spin in midfield!" },
+            37: { title: "Number 37 –VAR Check Complete!", sub: "No offside—the goal stands!" },
+            38: { title: "Number 38 – Final Matchday 38!", sub: "Championship trophy on the line!" },
+            39: { title: "Number 39 – Sliding Tackle!", sub: "Cleanly won the ball—play on!" },
+            40: { title: "Number 40 – Forty-Yard Lob!", sub: "Chipping the goalie from downtown!" },
+            41: { title: "Number 41 – Throw-In Specialist!", sub: "Launched like a missile into the box!" },
+            42: { title: "Number 42 – Corner Kick Delivery!", sub: "Whipped straight onto the striker's head!" },
+            43: { title: "Number 43 – Yellow Card Warning!", sub: "Watch your tackles, superstar!" },
+            44: { title: "Number 44 – Four-Four-Two Formation!", sub: "Classic solid football tactics!" },
+            45: { title: "Number 45 – Half-Time Whistle!", sub: "Oranges and team talk in the locker room!" },
+            46: { title: "Number 46 – Second Half Kick-Off!", sub: "45 minutes left to win the cup!" },
+            47: { title: "Number 47 – Rabona Cross!", sub: "Kicking behind the standing leg!" },
+            48: { title: "Number 48 – Goal-Line Clearance!", sub: "Saved off the line by a millimeter!" },
+            49: { title: "Number 49 – Unbeaten Streak!", sub: "49 games without losing—Invincibles!" },
+            50: { title: "Number 50 – Half-Century of Goals!", sub: "50 goals in a single season!" },
+            51: { title: "Number 51 – Area 51 Alien Dribble!", sub: "Out-of-this-world footwork!" },
+            52: { title: "Number 52 – Year-Round Training!", sub: "52 weeks of practicing free kicks!" },
+            53: { title: "Number 53 – Triple Save!", sub: "Goalkeeper turns into a brick wall!" },
+            54: { title: "Number 54 – World Cup '54!", sub: "Classic football history!" },
+            55: { title: "Number 55 – Double Fives, High Fives!", sub: "Celebrate with your teammates!" },
+            56: { title: "Number 56 – Panenka Penalty!", sub: "Cheeky chip right down the middle!" },
+            57: { title: "Number 57 – Crossbar Challenge!", sub: "CLANG! Off the woodwork and in!" },
+            58: { title: "Number 58 – Pelé's First World Cup!", sub: "17-year-old legend takes over!" },
+            59: { title: "Number 59 – Power Shot!", sub: "Rocket boots activated!" },
+            60: { title: "Number 60 – One Hour Played!", sub: "Fresh subs warming up on the sideline!" },
+            61: { title: "Number 61 – Super Sub Enters!", sub: "Ready to change the game!" },
+            62: { title: "Number 62 – Elastic Flip-Flap!", sub: "Ronaldinho magic on the wing!" },
+            63: { title: "Number 63 – Scorpion Kick!", sub: "Back-heel volley in mid-air!" },
+            64: { title: "Number 64 – 64-Team Mega Tournament!", sub: "Non-stop football action!" },
+            65: { title: "Number 65 – Fresh Legs Off the Bench!", sub: "Sprinting past tired defenders!" },
+            66: { title: "Number 66 – Route 66 Long Ball!", sub: "Pinpoint 60-yard pass!" },
+            67: { title: "Number 67 – Knuckleball Free Kick!", sub: "Wobbling wildly in the air!" },
+            68: { title: "Number 68 – Back-Heel Assist!", sub: "No-look pass to set up a goal!" },
+            69: { title: "Number 69 – End-to-End Thriller!", sub: "Both teams attacking non-stop!" },
+            70: { title: "Number 70 – Twenty Minutes Left!", sub: "Crunch time in the stadium!" },
+            71: { title: "Number 71 – Lucky 71!", sub: "One step closer to shouting GOAL!" },
+            72: { title: "Number 72 – Double Touch Dribble!", sub: "Quick feet in tight spaces!" },
+            73: { title: "Number 73 – Hat-Trick Hero!", sub: "Three goals—take the match ball home!" },
+            74: { title: "Number 74 – Total Football!", sub: "Everyone attacks, everyone defends!" },
+            75: { title: "Number 75 – Water Break Over!", sub: "Final 15 minutes—give it 100%!" },
+            76: { title: "Number 76 – Volley Smash!", sub: "Hit it sweet right out of the air!" },
+            77: { title: "Number 77 – Double Sevens, Twin Wingers!", sub: "Double trouble on both flanks!" },
+            78: { title: "Number 78 – Golden Boot Leader!", sub: "Top scorer of the birthday tournament!" },
+            79: { title: "Number 79 – Penalty Shootout Prep!", sub: "Ice in the veins!" },
+            80: { title: "Number 80 – Ten Minutes Remaining!", sub: "Fans on their feet!" },
+            81: { title: "Number 81 – Corner Flag Dance!", sub: "Iconic goal celebration!" },
+            82: { title: "Number 82 – Knee Slide Celebration!", sub: "Sliding across the fresh green grass!" },
+            83: { title: "Number 83 – Red Card Drama!", sub: "Sent off to the locker room!" },
+            84: { title: "Number 84 – Finger-Tip Save!", sub: "Pushed wide at full stretch!" },
+            85: { title: "Number 85 – Five Minutes of Madness!", sub: "Anything can happen now!" },
+            86: { title: "Number 86 – Hand of Goal Legend!", sub: "Maradona dribbling past five players!" },
+            87: { title: "Number 87 – Equalizer Goal!", sub: "All tied up right before the end!" },
+            88: { title: "Number 88 – Two Fat Snowmen on the Pitch!", sub: "Double eights—88!" },
+            89: { title: "Number 89 – Stoppage Time Board Up!", sub: "4th official raises the clock!" },
+            90: { title: "Number 90 – FULL TIME WINNER!", sub: "90th-minute stoppage-time championship goal!" }
+        };
+
+        /* ==========================================================================
+           2. FOOTBALL PRIZE CATEGORIES FOR KIDS
+           ========================================================================== */
+        const DEFAULT_PRIZES = [
+            { id: 'hattrick', name: '⚡ Quick Hat-Trick', desc: 'First 5 numbers on your ticket!', won: false },
+            { id: 'corners',  name: '🚩 4 Corner Kicks', desc: 'All 4 corner numbers of your ticket!', won: false },
+            { id: 'top',      name: '🥅 Top Crossbar', desc: 'Complete the entire Top Row!', won: false },
+            { id: 'mid',      name: '🏃 Midfield Line', desc: 'Complete the entire Middle Row!', won: false },
+            { id: 'bot',      name: '🛡️ Defense Line', desc: 'Complete the entire Bottom Row!', won: false },
+            { id: 'cup',      name: '🏆 WORLD CUP GOAL!', desc: 'Full House (All 15 numbers)!', won: false }
+        ];
+
+        /* ==========================================================================
+           3. GAME STATE & INITIALIZATION
+           ========================================================================== */
+        let uncalledNumbers = [];
+        let calledNumbers = [];
+        let prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+        let voiceEnabled = true;
+        let sfxEnabled = true;
+        let autoPlayInterval = null;
+        let autoPlaySpeed = 8000;
+        let partyTitle = "CHAMPIONS LEAGUE TAMBOLA";
+
+        // Audio Context for zero-dependency Web Audio stadium SFX
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        window.onload = function() {
+            buildBoardUI();
+            renderPrizes();
+            resetGameStateOnly();
+            generateBatchTickets(20);
+        };
+
+        /* ==========================================================================
+           4. BOARD RENDERING & CORE GAMEPLAY
+           ========================================================================== */
+        function buildBoardUI() {
+            const board = document.getElementById('tambola-board');
+            board.innerHTML = '';
+            for (let i = 1; i <= 90; i++) {
+                const cell = document.createElement('div');
+                cell.id = `cell-${i}`;
+                cell.textContent = i;
+                cell.className = 'uncalled-cell aspect-square rounded-lg sm:rounded-xl border-2 flex items-center justify-center sport-font text-sm sm:text-lg md:text-xl font-bold transition-all duration-300';
+                board.appendChild(cell);
+            }
+        }
+
+        function resetGameStateOnly() {
+            stopAutoPlay();
+            uncalledNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
+            calledNumbers = [];
+            prizes = JSON.parse(JSON.stringify(DEFAULT_PRIZES));
+
+            // Reset cells
+            for (let i = 1; i <= 90; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                if (cell) {
+                    cell.className = 'uncalled-cell aspect-square rounded-lg sm:rounded-xl border-2 flex items-center justify-center sport-font text-sm sm:text-lg md:text-xl font-bold transition-all duration-300';
+                }
+            }
+
+            // Reset Caller Display
+            document.getElementById('called-count').textContent = '0';
+            document.getElementById('current-number-badge').textContent = 'KICK OFF';
+            document.getElementById('current-number').textContent = '⚽';
+            document.getElementById('callout-title').textContent = 'Ready for Kick-Off!';
+            document.getElementById('callout-subtitle').textContent = 'Tap "KICK BALL!" below to draw the first number!';
+            document.getElementById('recent-numbers').innerHTML = '<span class="text-xs text-white/40 italic">No balls kicked yet</span>';
+            document.getElementById('repeat-btn').disabled = true;
+
+            const drawBtn = document.getElementById('draw-btn');
+            drawBtn.disabled = false;
+            document.getElementById('draw-btn-text').textContent = 'KICK BALL!';
+
+            renderPrizes();
+        }
+
+        function drawNextNumber() {
+            if (uncalledNumbers.length === 0) {
+                stopAutoPlay();
+                return;
+            }
+
+            initAudio();
+
+            // Pick random index from remaining numbers
+            const randomIndex = Math.floor(Math.random() * uncalledNumbers.length);
+            const drawn = uncalledNumbers.splice(randomIndex, 1)[0];
+
+            // Remove 'latest-cell' highlight from previous number
+            if (calledNumbers.length > 0) {
+                const prev = calledNumbers[0];
+                const prevCell = document.getElementById(`cell-${prev}`);
+                if (prevCell) {
+                    prevCell.classList.remove('latest-cell');
+                    prevCell.classList.add('called-cell');
+                }
+            }
+
+            calledNumbers.unshift(drawn);
+
+            // Highlight new number on pitch board
+            const currentCell = document.getElementById(`cell-${drawn}`);
+            if (currentCell) {
+                currentCell.classList.remove('uncalled-cell');
+                currentCell.classList.add('latest-cell');
+            }
+
+            // Update Caller Ball with pop animation
+            const ballEl = document.getElementById('ball-display');
+            ballEl.classList.remove('animate-goal-pop');
+            void ballEl.offsetWidth; // trigger reflow
+            ballEl.classList.add('animate-goal-pop');
+
+            const lingo = FOOTBALL_CALLOUTS[drawn];
+            document.getElementById('current-number-badge').textContent = `BALL #${calledNumbers.length}`;
+            document.getElementById('current-number').textContent = drawn;
+            document.getElementById('callout-title').textContent = lingo.title;
+            document.getElementById('callout-subtitle').textContent = lingo.sub;
+            document.getElementById('called-count').textContent = calledNumbers.length;
+            document.getElementById('repeat-btn').disabled = false;
+
+            // Update Recent 5 Passes strip
+            updateRecentStrip();
+
+            // Play Kick Sound & Speak Lingo
+            playKickSound();
+            speakCallout(drawn, lingo);
+
+            // Check if all 90 numbers are finished
+            if (uncalledNumbers.length === 0) {
+                stopAutoPlay();
+                const drawBtn = document.getElementById('draw-btn');
+                drawBtn.disabled = true;
+                document.getElementById('draw-btn-text').textContent = 'FULL TIME (90/90)';
+                playWhistle();
+            }
+        }
+
+        function updateRecentStrip() {
+            const container = document.getElementById('recent-numbers');
+            const recent = calledNumbers.slice(0, 5);
+            container.innerHTML = recent.map((num, idx) => {
+                const isNewest = idx === 0;
+                return `
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center sport-font font-extrabold text-base sm:text-lg shadow-md border-2 ${
+                        isNewest 
+                        ? 'bg-amber-400 text-slate-950 border-white scale-110' 
+                        : 'bg-emerald-700 text-white border-emerald-400/50'
+                    }">
+                        ${num}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function repeatCurrentCall() {
+            if (calledNumbers.length === 0) return;
+            const latest = calledNumbers[0];
+            speakCallout(latest, FOOTBALL_CALLOUTS[latest]);
+        }
+
+        /* ==========================================================================
+           5. AUTO-PLAY TIMER CONTROLS
+           ========================================================================== */
+        function toggleAutoPlay() {
+            if (autoPlayInterval) {
+                stopAutoPlay();
+            } else {
+                if (uncalledNumbers.length === 0) return;
+                initAudio();
+                drawNextNumber(); // Draw immediately on start
+                autoPlayInterval = setInterval(() => {
+                    if (uncalledNumbers.length > 0) {
+                        drawNextNumber();
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, autoPlaySpeed);
+
+                const btn = document.getElementById('auto-btn');
+                btn.classList.remove('bg-slate-800', 'border-slate-500');
+                btn.classList.add('bg-emerald-600', 'border-emerald-300', 'animate-pulse');
+                document.getElementById('auto-icon').textContent = '⏸️';
+                document.getElementById('auto-text').textContent = 'Auto: ON';
+            }
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+            }
+            const btn = document.getElementById('auto-btn');
+            if (btn) {
+                btn.classList.add('bg-slate-800', 'border-slate-500');
+                btn.classList.remove('bg-emerald-600', 'border-emerald-300', 'animate-pulse');
+                document.getElementById('auto-icon').textContent = '⏱️';
+                document.getElementById('auto-text').textContent = 'Auto: OFF';
+            }
+        }
+
+        /* ==========================================================================
+           6. PRIZE TROPHY TRACKER & CONFETTI CELEBRATION
+           ========================================================================== */
+        function renderPrizes() {
+            const grid = document.getElementById('prizes-grid');
+            grid.innerHTML = prizes.map((p, index) => `
+                <button onclick="togglePrizeWon(${index})" class="text-left p-3 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${
+                    p.won 
+                    ? 'bg-amber-400/20 border-amber-400 text-amber-200' 
+                    : 'bg-slate-900/70 border-white/15 hover:border-emerald-400/50 text-white'
+                }">
+                    <div>
+                        <div class="sport-font text-sm sm:text-base font-bold ${p.won ? 'line-through text-amber-300' : 'text-white'}">
+                            ${p.name}
+                        </div>
+                        <div class="text-[11px] text-emerald-200/80">${p.desc}</div>
+                    </div>
+                    <span class="text-xl shrink-0">${p.won ? '✅' : '🏅'}</span>
+                </button>
+            `).join('');
+        }
+
+        function togglePrizeWon(index) {
+            const prize = prizes[index];
+            prize.won = !prize.won;
+            renderPrizes();
+
+            if (prize.won) {
+                stopAutoPlay(); // Pause auto-caller so everyone can celebrate!
+                playGoalCheer();
+                launchConfetti();
+                document.getElementById('winner-prize-name').textContent = prize.name;
+                document.getElementById('winner-prize-desc').textContent = `${prize.desc} — Winner Verified!`;
+                openModal('winner-modal');
+            }
+        }
+
+        /* ==========================================================================
+           7. OFFICIAL 3x9 TAMBOLA TICKET GENERATOR (For Kids to Play!)
+           ========================================================================== */
+        function generateSingleTambolaTicket() {
+            // Standard 3 rows x 9 columns Tambola ticket rules:
+            // - Each row has exactly 5 numbers and 4 blanks.
+            // - Each column (0..8) has 1 to 3 numbers from its decade (1-9, 10-19, ..., 80-90).
+            // - Numbers in each column are sorted top-to-bottom.
+            let valid = false;
+            let grid = [];
+
+            while (!valid) {
+                grid = Array.from({ length: 3 }, () => Array(9).fill(0));
+                const colCounts = Array(9).fill(1); // Every column gets at least 1 number (9 total)
+                
+                // Distribute remaining 6 numbers (15 total) across columns (max 3 per col)
+                let remaining = 6;
+                while (remaining > 0) {
+                    const c = Math.floor(Math.random() * 9);
+                    if (colCounts[c] < 3) {
+                        colCounts[c]++;
+                        remaining--;
+                    }
+                }
+
+                // Assign row positions for each column
+                const rowCounts = [0, 0, 0];
+                let possible = true;
+
+                // Sort columns by count descending to place 3-item cols first
+                const colOrder = [0,1,2,3,4,5,6,7,8].sort((a, b) => colCounts[b] - colCounts[a]);
+
+                for (const c of colOrder) {
+                    const count = colCounts[c];
+                    const availableRows = [0, 1, 2].filter(r => rowCounts[r] < 5);
+                    if (availableRows.length < count) {
+                        possible = false;
+                        break;
+                    }
+                    // Shuffle available rows
+                    availableRows.sort(() => Math.random() - 0.5);
+                    const chosenRows = availableRows.slice(0, count);
+                    chosenRows.forEach(r => {
+                        grid[r][c] = 1;
+                        rowCounts[r]++;
+                    });
+                }
+
+                if (possible && rowCounts[0] === 5 && rowCounts[1] === 5 && rowCounts[2] === 5) {
+                    valid = true;
+                }
+            }
+
+            // Fill actual numbers in each column and sort ascending
+            for (let c = 0; c < 9; c++) {
+                const min = c === 0 ? 1 : c * 10;
+                const max = c === 8 ? 90 : c * 10 + 9;
+                const pool = [];
+                for (let n = min; n <= max; n++) pool.push(n);
+                pool.sort(() => Math.random() - 0.5);
+
+                const activeRows = [];
+                for (let r = 0; r < 3; r++) {
+                    if (grid[r][c] === 1) activeRows.push(r);
+                }
+
+                const selectedNums = pool.slice(0, activeRows.length).sort((a, b) => a - b);
+                activeRows.forEach((r, idx) => {
+                    grid[r][c] = selectedNums[idx];
+                });
+            }
+
+            return grid;
+        }
+
+        function generateBatchTickets(count = 20) {
+            const container = document.getElementById('printable-tickets-area');
+            container.innerHTML = '';
+
+            const teamNames = [
+                "⚡ Striker Squad", "🦁 Golden Lions", "🚀 Rocket United", "🔥 Fireball FC",
+                "🌟 Supernova Stars", "🦈 Shark Attack FC", "🦅 Eagle Flyers", "👑 Royal Champions",
+                "🌪️ Tornado Kickers", "🐉 Dragon Strikers", "🐆 Cheetah Sprint FC", "⚡ Thunderbolts",
+                "🦖 Dino Rovers", "🛡️ Iron Wall United", "🎯 Top Corner FC", "☄️ Meteor Shooters",
+                "🐺 Wolfpack Wanderers", "🏆 Trophy Hunters", "🦊 Foxes Athletic", "🌋 Volcano Volley FC"
+            ];
+
+            const usedTicketIds = new Set();
+
+            for (let t = 0; t < count; t++) {
+                const ticket = generateSingleTambolaTicket();
+                let ticketId;
+                do {
+                    ticketId = Math.floor(1000 + Math.random() * 9000);
+                } while (usedTicketIds.has(ticketId));
+                usedTicketIds.add(ticketId);
+
+                const teamLabel = teamNames[t % teamNames.length];
+                const playerNum = t + 1;
+
+                const card = document.createElement('div');
+                card.className = 'ticket-card-item bg-white text-slate-900 rounded-2xl p-3 sm:p-4 border-4 border-emerald-600 shadow-lg select-none';
+                
+                let rowsHtml = '';
+                for (let r = 0; r < 3; r++) {
+                    rowsHtml += '<div class="grid grid-cols-9 gap-1 mb-1">';
+                    for (let c = 0; c < 9; c++) {
+                        const val = ticket[r][c];
+                        if (val === 0) {
+                            rowsHtml += `<div class="aspect-square rounded-md bg-emerald-100/70 flex items-center justify-center text-emerald-400 text-xs">⚽</div>`;
+                        } else {
+                            rowsHtml += `
+                                <button onclick="toggleTicketCell(this)" class="aspect-square rounded-md bg-slate-100 hover:bg-amber-100 border-2 border-slate-300 font-extrabold text-sm sm:text-base flex items-center justify-center transition cursor-pointer">
+                                    ${val}
+                                </button>
+                            `;
+                        }
+                    }
+                    rowsHtml += '</div>';
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b-2 border-emerald-600">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-full">${teamLabel}</span>
+                                <span class="text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">Player #${playerNum}</span>
+                            </div>
+                            <h4 class="sport-font text-base font-bold text-slate-900 mt-0.5">${partyTitle}</h4>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-500">ID #${ticketId}</span>
+                    </div>
+                    ${rowsHtml}
+                    <div class="mt-1.5 flex justify-between items-center text-[10px] font-bold text-slate-500">
+                        <span>Name: _______________________</span>
+                        <span>Shout "GOOOAL!" to win!</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function toggleTicketCell(btn) {
+            btn.classList.toggle('bg-amber-400');
+            btn.classList.toggle('border-amber-600');
+            btn.classList.toggle('text-slate-950');
+            btn.classList.toggle('scale-95');
+        }
+
+        /* ==========================================================================
+           8. VAR TICKET VERIFIER
+           ========================================================================== */
+        function runVarCheck() {
+            const raw = document.getElementById('verify-input').value;
+            const resBox = document.getElementById('verify-result');
+            const nums = raw.split(/[\s,]+/).map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n >= 1 && n <= 90);
+
+            resBox.classList.remove('hidden', 'bg-emerald-900/80', 'border-emerald-400', 'text-emerald-200', 'bg-rose-900/80', 'border-rose-400', 'text-rose-200');
+
+            if (nums.length === 0) {
+                resBox.classList.add('bg-rose-900/80', 'border', 'border-rose-400', 'text-rose-200');
+                resBox.textContent = '⚠️ Please enter at least one number between 1 and 90!';
+                return;
+            }
+
+            const missing = nums.filter(n => !calledNumbers.includes(n));
+
+            if (missing.length === 0) {
+                resBox.classList.add('bg-emerald-900/80', 'border', 'border-emerald-400', 'text-emerald-200');
+                resBox.innerHTML = `✅ <strong>VALID GOAL!</strong> All ${nums.length} numbers (${nums.join(', ')}) have been called on the pitch!`;
+                playGoalCheer();
+                launchConfetti();
+            } else {
+                resBox.classList.add('bg-rose-900/80', 'border', 'border-rose-400', 'text-rose-200');
+                resBox.innerHTML = `❌ <strong>NO GOAL (OFFSIDE)!</strong> These numbers haven't been called yet: <strong>${missing.join(', ')}</strong>`;
+                playWhistle();
+            }
+        }
+
+        /* ==========================================================================
+           9. SPEECH ANNOUNCER & WEB AUDIO STADIUM SOUND EFFECTS
+           ========================================================================== */
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            document.getElementById('voice-icon').textContent = voiceEnabled ? '🗣️' : '🔇';
+            document.getElementById('voice-label').textContent = voiceEnabled ? 'Voice: ON' : 'Voice: OFF';
+            if (!voiceEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function toggleSfx() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('sfx-icon').textContent = sfxEnabled ? '📣' : '🔕';
+            document.getElementById('sfx-label').textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+        }
+
+        function speakCallout(num, lingo) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            // Clean up dash for smooth speech
+            const cleanTitle = lingo.title.replace('–', ',');
+            const utterance = new SpeechSynthesisUtterance(`${cleanTitle}. ${num}!`);
+            utterance.rate = 1.02;
+            utterance.pitch = 1.1; // Energetic sports announcer tone
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playKickSound() {
+            if (!sfxEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
+
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+        }
+
+        function playWhistle() {
+            if (!sfxEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            const mainGain = audioCtx.createGain();
+
+            // Pea-whistle trill effect
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(2850, now);
+            osc.frequency.linearRampToValueAtTime(2700, now + 0.45);
+
+            lfo.frequency.setValueAtTime(38, now);
+            lfoGain.gain.setValueAtTime(120, now);
+
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+
+            mainGain.gain.setValueAtTime(0.01, now);
+            mainGain.gain.linearRampToValueAtTime(0.25, now + 0.04);
+            mainGain.gain.setValueAtTime(0.25, now + 0.35);
+            mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+            osc.connect(mainGain);
+            mainGain.connect(audioCtx.destination);
+
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 0.52);
+            lfo.stop(now + 0.52);
+        }
+
+        function playGoalCheer() {
+            if (!sfxEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            // Stadium horn fanfare chord (C4 - E4 - G4 - C5)
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.08 + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.08);
+                osc.stop(now + 0.95);
+            });
+        }
+
+        function playDrumroll() {
+            if (!sfxEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            for (let i = 0; i < 12; i++) {
+                const t = now + i * 0.07;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110 + (i * 5), t);
+                osc.frequency.exponentialRampToValueAtTime(55, t + 0.05);
+
+                gain.gain.setValueAtTime(0.25, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.06);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(t);
+                osc.stop(t + 0.065);
+            }
+        }
+
+        /* ==========================================================================
+           10. MODAL & SETTINGS HELPERS
+           ========================================================================== */
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openSetupModal() {
+            openModal('setup-modal');
+        }
+
+        function saveMatchSetup() {
+            const nameVal = document.getElementById('input-birthday-name').value.trim();
+            const speedVal = parseInt(document.getElementById('input-auto-speed').value, 10);
+
+            if (nameVal) {
+                partyTitle = `${nameVal.toUpperCase()} BIRTHDAY CUP`;
+                document.getElementById('party-header-title').textContent = partyTitle;
+            } else {
+                partyTitle = "CHAMPIONS LEAGUE TAMBOLA";
+                document.getElementById('party-header-title').textContent = partyTitle;
+            }
+
+            autoPlaySpeed = speedVal;
+            if (autoPlayInterval) {
+                stopAutoPlay();
+                toggleAutoPlay();
+            }
+
+            generateBatchTickets(20); // Update ticket headers with birthday name
+            closeModal('setup-modal');
+        }
+
+        function openTicketModal() {
+            openModal('ticket-modal');
+        }
+
+        function openVerifyModal() {
+            document.getElementById('verify-result').classList.add('hidden');
+            openModal('verify-modal');
+        }
+
+        function confirmResetModal() {
+            openModal('reset-modal');
+        }
+
+        function resetGame() {
+            resetGameStateOnly();
+            closeModal('reset-modal');
+            playWhistle();
+        }
+
+        /* ==========================================================================
+           11. STADIUM CONFETTI ANIMATION
+           ========================================================================== */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#facc15', '#10b981', '#3b82f6', '#ffffff', '#f97316'];
+            const pieces = Array.from({ length: 110 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 9 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 4 + 3,
+                speedX: Math.random() * 4 - 2,
+                angle: Math.random() * 360,
+                spin: Math.random() * 8 - 4
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += p.spin;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+
+                frame++;
+                if (frame < 160) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+    </script>
+</body>
+</html>
